@@ -1,0 +1,672 @@
+% -*- coding: utf-8 -*-
+\documentclass[UTF8,a4paper,10pt]{ctexart}
+
+%-------------------------页面与基础包-------------------------
+\usepackage[left=3.17cm, right=3.17cm, top=2.74cm, bottom=2.74cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,subfig}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumerate}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage[colorlinks,linkcolor=black,anchorcolor=blue,urlcolor=blue]{hyperref}
+\newcommand{\tabincell}[2]{\begin{tabular}{@{}#1@{}}#2\end{tabular}}
+
+%-------------------------字体设置------------------------------
+\usepackage{ctex}
+\newcommand{\yihao}{\fontsize{26pt}{36pt}\selectfont}
+\newcommand{\erhao}{\fontsize{22pt}{28pt}\selectfont}
+\newcommand{\xiaoer}{\fontsize{18pt}{18pt}\selectfont}
+\newcommand{\sanhao}{\fontsize{16pt}{24pt}\selectfont}
+\newcommand{\xiaosan}{\fontsize{15pt}{22pt}\selectfont}
+\newcommand{\sihao}{\fontsize{14pt}{21pt}\selectfont}
+\newcommand{\banxiaosi}{\fontsize{13pt}{19.5pt}\selectfont}
+\newcommand{\xiaosi}{\fontsize{12pt}{18pt}\selectfont}
+\newcommand{\dawuhao}{\fontsize{11pt}{11pt}\selectfont}
+\newcommand{\wuhao}{\fontsize{10.5pt}{15.75pt}\selectfont}
+
+%-------------------------章节名--------------------------------
+\usepackage{ctexcap}
+\CTEXsetup[name={,、},number={ \chinese{section}}]{section}
+\CTEXsetup[name={（,）},number={\chinese{subsection}}]{subsection}
+\CTEXsetup[name={,.},number={\arabic{subsubsection}}]{subsubsection}
+
+%-------------------------页眉页脚------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\lhead{\kaishu \leftmark}
+\rhead{\kaishu 并行程序设计实验报告}
+\lfoot{}
+\cfoot{\thepage}
+\rfoot{}
+\renewcommand{\headrulewidth}{0.1pt}
+\renewcommand{\footrulewidth}{0pt}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\newcommand{\HRulegrossa}{\rule{\linewidth}{1.2mm}}
+
+%-------------------------伪代码--------------------------------
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{algpseudocode}
+\floatname{algorithm}{Algorithm}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\makeatletter
+\newenvironment{breakablealgorithm}
+  {
+  \begin{center}
+     \refstepcounter{algorithm}
+     \hrule height.8pt depth0pt \kern2pt
+     \renewcommand{\caption}[2][\relax]{
+      {\raggedright\textbf{\ALG@name~\thealgorithm} ##2\par}
+      \ifx\relax##1\relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}
+      \else
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##1}
+      \fi
+      \kern2pt\hrule\kern2pt
+     }
+  }{
+     \kern2pt\hrule\relax
+  \end{center}
+  }
+\makeatother
+
+%-------------------------代码----------------------------------
+\usepackage{listings}
+\lstset{
+    breaklines=true,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue!70}\bfseries,
+    commentstyle=\color{red!50!green!50!blue!50},
+    stringstyle=\color{purple!70},
+    extendedchars=false,
+    linewidth=\textwidth,
+    numbers=left,
+    numberstyle=\tiny\color{blue!50},
+    frame=trbl,
+    rulesepcolor=\color{red!20!green!20!blue!20}
+}
+
+%-------------------------水印----------------------------------
+\usepackage{tikz}
+\usepackage{eso-pic}
+\newcommand{\watermark}[3]{\AddToShipoutPictureBG{
+\parbox[b][\paperheight]{\paperwidth}{
+\vfill
+\centering
+\tikz[remember picture, overlay]
+  \node [rotate = #1, scale = #2] at (current page.center)
+    {\textcolor{gray!80!cyan!30!magenta!30}{#3}};
+\vfill}}}
+
+%————————————————————————————正文————————————————————————————
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+    \IfFileExists{NKU.png}{\includegraphics[width=0.8\textwidth]{NKU.png}\\[1cm]}{\vspace*{1cm}}
+    \textsc{\Huge \kaishu{\textbf{南\ \ \ \ \ \ 开\ \ \ \ \ \ 大\ \ \ \ \ \ 学}} }\\[0.9cm]
+    \textsc{\huge \kaishu{\textbf{计\ \ 算\ \ 机\ \ 学\ \ 院}}}\\[0.5cm]
+    \textsc{\Large \textbf{并行程序设计实验报告}}\\[0.8cm]
+    \HRule \\[0.9cm]
+    { \LARGE \bfseries SIMD编程实验：矩阵SVD算子优化}\\[0.4cm]
+    \HRule \\[2.0cm]
+    \centering
+\begin{center}
+\textsc{\LARGE \kaishu{姓名\  :\ \makebox[6cm]{\uline{\hfill 邹俊轩\hfill}}}}\\[0.5cm]
+\textsc{\LARGE \kaishu{学号\ :\ \makebox[6cm]{\uline{\hfill 2412592\hfill}}}}\\[0.5cm]
+\textsc{\LARGE \kaishu{年级\ :\ \makebox[6cm]{\uline{\hfill 2024级\hfill}}}}\\[0.5cm]
+\textsc{\LARGE \kaishu{专业\ :\ \makebox[6cm]{\uline{\hfill 计算机科学与技术\hfill}}}}\\[0.5cm]
+\textsc{\LARGE \kaishu{指导教师\ :\ \makebox[6cm]{\uline{\hfill 王刚\hfill}}}}
+\end{center}
+    \vfill
+    {\Large \today}
+    \end{center}
+\end{titlepage}
+
+\newpage
+\thispagestyle{empty}
+\renewcommand{\abstractname}{\kaishu \sihao \textbf{摘要}}
+\begin{abstract}
+\noindent
+本实验选择矩阵SVD算子作为SIMD编程实验对象。程序首先使用Householder变换将一般矩阵约化为上二对角矩阵，再通过Golub-Kahan迭代求得奇异值分解结果。根据实验要求，本文针对上二对角化阶段中的向量内积、向量范数、秩一更新，以及GKH迭代中的Givens行旋转进行了手工SIMD优化，并保留标量版本作为对照。实验结果表明，在本地$1000\times1000$随机矩阵测试中，手工AVX SIMD版本相对于标量基线在上二对角化阶段取得约$2.02\times$加速，整体计时阶段取得约$1.29\times$加速。在OpenEuler AArch64服务器上，程序使用课程脚本完成提交运行，所有测试样例均满足重构误差、正交性、对角结构、奇异值非负与降序排列等正确性要求。
+
+\noindent
+\textbf{关键字：} 并行程序设计；SIMD；AVX；NEON；矩阵SVD；Householder变换；Golub-Kahan迭代
+\end{abstract}
+
+\tableofcontents
+\newpage
+\watermark{60}{10}{NKU}
+\setcounter{page}{1}
+
+\section{概述}
+
+\subsection{实验背景}
+奇异值分解（Singular Value Decomposition, SVD）是数值线性代数中的重要矩阵分解方法。对于$m \ge n$的实矩阵$A\in \mathbb{R}^{m\times n}$，其SVD可写为
+\begin{equation}
+    A = U \Sigma V^T,
+\end{equation}
+其中$U$和$V$为正交矩阵，$\Sigma$为对角矩阵，对角线元素为非负奇异值。
+
+本实验代码框架采用两阶段方法：
+\begin{enumerate}
+    \item 使用Householder变换将矩阵$A$化为上二对角矩阵$B$，保持$A=UBV^T$；
+    \item 使用Golub-Kahan迭代对$B$进行QR型迭代，最终得到对角奇异值矩阵。
+\end{enumerate}
+
+实验要求关注SIMD并行化设计、正确性验证、性能测试，以及不同优化策略对性能的影响。矩阵SVD选题中的主要SIMD优化目标包括Givens旋转和Householder变换中的向量/矩阵运算。
+
+\subsection{实验目标}
+本实验的目标如下：
+\begin{itemize}
+    \item 理解SVD框架中上二对角化与GKH迭代的主要计算过程；
+    \item 使用SIMD Intrinsics实现关键循环的手工向量化；
+    \item 对比手工SIMD版本与标量基线版本的性能；
+    \item 测试不同编译优化等级对运行性能的影响；
+    \item 从正确性、加速比和访存模式角度分析实验结果。
+\end{itemize}
+
+\subsection{实验要求对应关系}
+根据实验指导书，SVD选题的基础要求主要包括SIMD算法设计与实现、实验测试、结果分析；进阶要求包括手工SIMD与编译器/标量版本对比、不同优化等级影响、Profiling或汇编分析、生成式AI辅助记录等。本文完成情况如表\ref{tab:req_map}所示。
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{p{2.2cm}p{4.5cm}p{6.7cm}}
+  \toprule
+  类别 & 要求/得分点 & 本文完成情况\\
+  \midrule
+  基础要求 & SVD子问题描述与算法说明 & 说明了Householder上二对角化和Golub-Kahan迭代流程\\
+  基础要求 & SIMD算法设计与实现 & 对Householder向量操作和Givens行旋转实现AVX/SSE2/NEON兼容SIMD路径\\
+  基础要求 & 正确性测试 & 对5类矩阵测试重构误差、正交性、对角结构、奇异值非负与降序\\
+  基础要求 & 不同规模实验数据 & 覆盖$5\times5$、$8\times8$、$10\times8$、$1000\times1000$样例\\
+  基础要求 & 编程策略与体系结构分析 & 讨论连续/非连续访存、未对齐加载、cache局部性和右侧列旋转瓶颈\\
+  基础要求 & 性能剖析与汇编分析 & 使用\texttt{perf stat}/\texttt{perf report}定位热点，并检查x86/ARM汇编向量指令\\
+  进阶要求 & 手工SIMD与基线对比 & 使用\texttt{SVD\_DISABLE\_SIMD}关闭手工SIMD路径，对比手工SIMD与编译器优化基线\\
+  进阶要求 & 编译优化影响 & 在OpenEuler服务器测试\texttt{-O0}/\texttt{-O1}/\texttt{-O2}性能差异\\
+  进阶要求 & 不同平台对比 & 对比本地x86 AVX与服务器AArch64 NEON的向量宽度、访存模式和热点差异\\
+  进阶要求 & 深入瓶颈分析 & 通过\texttt{perf report}证明\texttt{apply\_right\_cols}占86.34\%，并提出分块/转置缓存优化方向\\
+  进阶要求 & 生成式AI辅助 & 在附录记录AI辅助代码理解、实现与报告整理过程\\
+  \bottomrule
+  \end{tabular}
+  \caption{实验要求与本文完成情况对应表}
+  \label{tab:req_map}
+\end{table}
+
+\section{基础要求：算法原理}
+
+\subsection{Householder上二对角化}
+上二对角化阶段交替从左侧和右侧施加Householder变换。第$k$步左侧变换用于消去第$k$列对角线以下元素；当$k<n-2$时，右侧变换用于消去第$k$行第$k+2$列及其右侧元素。
+
+Householder矩阵定义为
+\begin{equation}
+    H = I - \beta vv^T,\quad \beta=\frac{2}{v^Tv}.
+\end{equation}
+从左侧作用于矩阵时有
+\begin{equation}
+    B_{\text{new}} = HB = B - \beta v(v^TB).
+\end{equation}
+从右侧作用于矩阵时有
+\begin{equation}
+    B_{\text{new}} = BH = B - \beta (Bv)v^T.
+\end{equation}
+
+可以看到，核心计算由向量范数、向量内积和向量缩放加法组成，适合使用SIMD指令并行处理。
+
+\subsection{Golub-Kahan迭代}
+GKH迭代对上二对角矩阵进行带Wilkinson位移的bulge chasing过程。每一步主要通过Givens旋转消去局部非零元素，并同步更新$U$和$V$以保持分解关系不变。
+
+对于矩阵$M$的两行$r_0,r_1$，左乘Givens旋转可写为
+\begin{align}
+    M_{r_0,j}' &= cM_{r_0,j}+sM_{r_1,j},\\
+    M_{r_1,j}' &= -sM_{r_0,j}+cM_{r_1,j}.
+\end{align}
+由于矩阵按行连续存储，两行旋转可以直接对连续内存进行SIMD加载、乘加和写回。
+
+\section{基础要求：SIMD算法设计与实现}
+
+\subsection{数据布局与接口改动}
+原始\texttt{Matrix}类使用行主序\texttt{std::vector<double>}存储矩阵元素。为避免在SIMD循环中频繁调用\texttt{at(i,j)}并获得连续内存指针，实验中增加了如下接口：
+
+\begin{lstlisting}[title=Matrix连续行访问接口,language={C++}]
+double *row_data(int r) { return data_.data() + r * cols_; }
+const double *row_data(int r) const { return data_.data() + r * cols_; }
+\end{lstlisting}
+
+该修改不改变原有矩阵语义，只为SIMD内核提供连续行首地址。
+
+\subsection{平台兼容策略}
+实验代码通过编译期宏选择不同SIMD实现：
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{cccc}
+  \toprule
+  平台宏 & SIMD宽度 & 指令集 & 处理精度\\
+  \midrule
+  \texttt{\_\_AVX\_\_} & 4路 & AVX & double\\
+  \texttt{\_\_SSE2\_\_} & 2路 & SSE2 & double\\
+  \texttt{\_\_aarch64\_\_} & 2路 & NEON & double\\
+  其他情况 & 1路 & 标量回退 & double\\
+  \bottomrule
+  \end{tabular}
+  \caption{SIMD平台兼容策略}
+  \label{tab:platform}
+\end{table}
+
+此外，实验中提供\texttt{SVD\_DISABLE\_SIMD}宏用于关闭手工SIMD路径，从而构造标量基线版本。
+
+\subsection{编程策略与访存策略}
+实验指导书要求讨论不同SIMD编程策略对性能的影响。对于SVD框架而言，最关键的差异不是“是否能够写出向量指令”，而是待处理数据是否连续。本文采用如下策略：
+
+\begin{enumerate}
+    \item \textbf{优先向量化连续行访问。} \texttt{Matrix}按行主序存储，因此一整行或行内片段在内存中连续。Householder阶段的\texttt{simd\_dot}、\texttt{simd\_add\_scaled}以及Givens左侧行旋转都属于连续访问，适合使用\texttt{loadu}/\texttt{vld1q}加载。
+    \item \textbf{保留尾部标量处理。} 矩阵维度不一定是SIMD宽度的整数倍。AVX路径每次处理4个\texttt{double}，NEON/SSE2路径每次处理2个\texttt{double}，剩余元素由标量循环处理，保证任意规模矩阵均正确。
+    \item \textbf{使用未对齐加载。} 高斯消去中第$k$步起始列不断变化，SVD中Householder子向量的起始位置也随$k$变化，因此每次子片段不一定落在32字节或16字节边界。本文使用\texttt{\_mm256\_loadu\_pd}/\texttt{\_mm\_loadu\_pd}和NEON的\texttt{vld1q\_f64}，避免为了强制对齐引入额外分支和前处理。对于本实验这种长向量循环，未对齐加载的代价小于复杂对齐逻辑带来的额外开销。
+    \item \textbf{不强行向量化非连续列访问。} GKH中的\texttt{apply\_right\_cols}是右侧列旋转，在行主序矩阵中访问两列需要跨行跳转。直接SIMD化需要gather或手动打包，AArch64 NEON和普通AVX2对双精度gather支持有限，额外打包开销可能抵消收益。因此本文保留其标量实现，并通过\texttt{perf}证明它是后续优化重点。
+\end{enumerate}
+
+从体系结构角度看，Householder阶段更接近BLAS-1/BLAS-2操作，内层循环为连续加载、乘加、写回；而GKH阶段包含大量小粒度旋转和收敛判断，分支与cache行为更复杂。这也是两阶段SIMD收益不同的根本原因。
+
+\subsection{Householder变换SIMD内核}
+针对上二对角化阶段，本文实现了三个基础SIMD内核：
+\begin{lstlisting}[title=Householder阶段SIMD辅助函数,language={C++}]
+static double simd_sum_squares(const double *x, int len);
+static double simd_dot(const double *a, const double *b, int len);
+static void simd_add_scaled(double *dst, const double *src,
+                            double scale, int len);
+\end{lstlisting}
+
+\texttt{simd\_sum\_squares}用于计算$v^Tv$，\texttt{simd\_dot}用于计算行向量与Householder向量的内积，\texttt{simd\_add\_scaled}用于完成形如
+\begin{equation}
+    x \leftarrow x + \alpha y
+\end{equation}
+的连续向量更新。
+
+\begin{breakablealgorithm}
+\caption{SIMD加速的Householder左侧更新}
+\begin{algorithmic}[1]
+    \Require 矩阵$B$，Householder向量$v$，系数$\beta$，当前步$k$
+    \Ensure 更新后的矩阵$B$
+    \State $w \gets 0$
+    \For{$i=0$ to $m-k-1$}
+        \State $w \gets w + v_i \cdot B[k+i,k:n]$ \Comment{SIMD连续向量更新}
+    \EndFor
+    \For{$i=0$ to $m-k-1$}
+        \State $B[k+i,k:n] \gets B[k+i,k:n] - \beta v_i w$ \Comment{SIMD连续向量更新}
+    \EndFor
+\end{algorithmic}
+\end{breakablealgorithm}
+
+\subsection{Givens旋转SIMD内核}
+GKH迭代中左乘两行Givens旋转时，两行数据均为连续存储。因此，实验中将原始逐元素循环改为按向量宽度批处理：
+
+\begin{lstlisting}[title=Givens左侧行旋转核心公式,language={C++}]
+row0[j] = c * a + s * b;
+row1[j] = -s * a + c * b;
+\end{lstlisting}
+
+右乘两列旋转在行主序存储下为跨行步进访问，访存不连续。为控制修改范围并避免额外转置/分块开销，本实验仅对左侧行旋转进行手工SIMD优化，右侧列旋转保留标量实现。
+
+\section{基础要求：实验方法}
+
+\subsection{测试样例}
+程序共测试5类样例：
+\begin{enumerate}
+    \item 固定值$5\times5$矩阵；
+    \item 随机$8\times8$矩阵；
+    \item 近秩亏损$10\times8$矩阵；
+    \item 随机$10\times8$矩阵；
+    \item 随机$1000\times1000$矩阵。
+\end{enumerate}
+随机样例使用命令行种子控制，本文实验使用种子\texttt{20260410}。
+
+\subsection{正确性指标}
+每个样例均检查以下指标：
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{cc}
+  \toprule
+  指标 & 含义\\
+  \midrule
+  $\lVert A-U\Sigma V^T\rVert_F$ & 重构误差\\
+  相对重构误差 & 消除矩阵规模影响后的重构误差\\
+  $\lVert U^TU-I\rVert_F$ & $U$正交性误差\\
+  $\lVert V^TV-I\rVert_F$ & $V$正交性误差\\
+  对角结构误差 & 非对角元素残留\\
+  降序误差 & 奇异值是否降序排列\\
+  非负对角线 & 奇异值是否非负\\
+  \bottomrule
+  \end{tabular}
+  \caption{正确性验证指标}
+  \label{tab:correctness}
+\end{table}
+
+\subsection{编译命令}
+标量基线版本：
+\begin{lstlisting}[title=标量基线编译命令,language={bash}]
+g++ -std=c++11 -O2 -DSVD_DISABLE_SIMD main.cpp bidiagonalization.cpp gkh.cpp -o main_scalar.exe
+\end{lstlisting}
+
+手工AVX SIMD版本：
+\begin{lstlisting}[title=SIMD版本编译命令,language={bash}]
+g++ -std=c++11 -O2 -mavx main.cpp bidiagonalization.cpp gkh.cpp -o main_simd.exe
+\end{lstlisting}
+
+运行命令：
+\begin{lstlisting}[title=运行命令,language={bash}]
+./main_simd.exe 20260410
+\end{lstlisting}
+
+在ARM AArch64服务器上，可使用如下命令启用NEON目标：
+\begin{lstlisting}[title=ARM服务器编译命令,language={bash}]
+g++ -std=c++11 -O2 -march=armv8-a main.cpp bidiagonalization.cpp gkh.cpp -o main
+\end{lstlisting}
+
+\section{基础要求：课程服务器运行与正确性分析}
+
+\subsection{OpenEuler服务器运行记录}
+根据课程提交要求，服务器端通过\texttt{test.sh}提交到PBS队列运行，而不是在登录节点直接执行程序。本次服务器环境和提交命令如下：
+
+\begin{lstlisting}[title=服务器运行环境与提交命令,language={bash}]
+Kernel: 5.10.0-235.0.0.134.oe2203sp4.aarch64
+Host: master_ubss1
+Command: bash test.sh 1 1 8 -O O2 -s 20260410
+Job ID: 12342.master_ubss1
+\end{lstlisting}
+
+服务器输出中出现\texttt{pssh}/\texttt{pscp}关于\texttt{version.VERSION}的Traceback以及Authorized users提示。根据提交指南，这类脚本环境提示不影响实验结果；程序主体仍正常输出所有测试样例的计时与正确性检查结果。
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{ccccc}
+  \toprule
+  样例 & 收敛 & 相对重构误差 & 上二对角化/ms & GKH迭代/ms\\
+  \midrule
+  固定值$5\times5$ & yes & $2.76725\times10^{-13}$ & 0.02925 & 0.01790\\
+  随机$8\times8$ & yes & $9.35670\times10^{-16}$ & 0.00964 & 0.01949\\
+  近秩亏损$10\times8$ & yes & $2.18747\times10^{-15}$ & 0.01166 & 0.01792\\
+  随机$10\times8$ & yes & $1.93168\times10^{-13}$ & 0.00782 & 0.01839\\
+  随机$1000\times1000$ & yes & $3.52259\times10^{-13}$ & 3706.74 & 30635.20\\
+  \bottomrule
+  \end{tabular}
+  \caption{OpenEuler AArch64服务器O2运行结果}
+  \label{tab:server_o2}
+\end{table}
+
+从表\ref{tab:server_o2}可以看到，服务器运行的5个样例均通过正确性检查，说明算法流程稳定。$1000\times1000$矩阵的上二对角化耗时约为3.71秒，GKH迭代耗时约为30.64秒。GKH阶段占主要耗时，原因在于该阶段存在大量收敛判断、活动块划分和Givens旋转，控制流复杂且右侧列旋转访存不连续，难以完全发挥SIMD吞吐优势。
+
+\subsection{性能原因分析}
+上二对角化阶段适合SIMD优化，原因是其核心循环由连续内存上的向量范数、点积和缩放加法组成，SIMD能有效提升浮点吞吐量，同时行主序布局具有较好的局部性。
+
+GKH阶段加速潜力相对较小，主要原因有三点：
+\begin{enumerate}
+    \item GKH迭代存在收敛判断、活动块划分和bulge chasing等控制流，难以完全向量化；
+    \item 右侧列旋转在行主序矩阵中为非连续访存，直接SIMD化收益有限；
+    \item 单次Givens旋转规模较小，SIMD启动和循环尾部处理会抵消部分收益。
+\end{enumerate}
+
+\subsection{数值误差分析}
+SIMD版本和标量版本的浮点结果并非逐位完全一致，这是因为SIMD归约改变了部分加法结合顺序。由于浮点加法不满足严格结合律，两者会产生微小差异。但从实验结果看，重构误差、正交性误差和结构误差均满足阈值要求，说明优化没有破坏算法正确性。
+
+\section{进阶要求：对比实验与性能分析}
+
+\subsection{手工SIMD与标量版本对比}
+本地测试环境为Windows x86\_64，编译器为MinGW g++ 7.3.0。表\ref{tab:simd_scalar}给出$1000\times1000$随机矩阵的主要计时结果。该部分用于对比手工SIMD路径与关闭手工SIMD后的基线版本。需要说明的是，\texttt{SVD\_DISABLE\_SIMD}只关闭手写intrinsics路径，编译器在\texttt{-O2}下仍可能进行自动向量化和常规循环优化。因此该基线更准确地说是“无手工SIMD、保留编译器优化”的版本，而非完全无优化串行版本。
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{ccccc}
+  \toprule
+  版本 & 上二对角化/ms & GKH迭代/ms & 总计时阶段/ms & 通过样例\\
+  \midrule
+  标量基线 & 1976.95 & 4329.68 & 6306.63 & 5/5\\
+  手工AVX SIMD & 980.55 & 3923.41 & 4903.96 & 5/5\\
+  \bottomrule
+  \end{tabular}
+  \caption{SIMD版本与标量基线性能对比}
+  \label{tab:simd_scalar}
+\end{table}
+
+由表\ref{tab:simd_scalar}可得，上二对角化阶段加速比为
+\begin{equation}
+    S_{\text{bidiag}}=\frac{1976.95}{980.55}\approx 2.02,
+\end{equation}
+GKH阶段加速比为
+\begin{equation}
+    S_{\text{GKH}}=\frac{4329.68}{3923.41}\approx 1.10,
+\end{equation}
+总计时阶段加速比为
+\begin{equation}
+    S_{\text{total}}=\frac{6306.63}{4903.96}\approx 1.29.
+\end{equation}
+
+从阶段加速比可以看出，手工SIMD主要提升了上二对角化阶段，其加速比约为2.02。这与代码结构吻合：上二对角化中大量操作为连续向量点积和缩放加法，AVX一次可处理4个双精度数，循环体中的乘法、加法和加载都能被批量执行。GKH阶段只获得约1.10倍加速，原因是其主耗时并不集中在已向量化的左侧行旋转，而是集中在右侧列旋转和收敛维护逻辑。后续\texttt{perf report}结果显示\texttt{apply\_right\_cols}占86.34\%，进一步解释了为什么继续优化已向量化内核收益有限。
+
+\subsection{不同编译优化等级影响}
+本文在OpenEuler AArch64服务器上测试了不同编译优化等级对程序性能的影响，三次实验均使用种子\texttt{20260410}，并均通过5个测试样例。结果如表\ref{tab:opt}所示。
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{cccc}
+  \toprule
+  编译优化等级 & 上二对角化/ms & GKH迭代/ms & 通过样例\\
+  \midrule
+  \texttt{-O0} & 27351.50 & 145965.00 & 5/5\\
+  \texttt{-O1} & 3994.87 & 45155.50 & 5/5\\
+  \texttt{-O2} & 3706.74 & 30635.20 & 5/5\\
+  \bottomrule
+  \end{tabular}
+  \caption{不同编译优化等级下的SIMD版本性能}
+  \label{tab:opt}
+\end{table}
+
+可以看到，\texttt{-O0}下两个阶段耗时均显著增加，尤其是GKH迭代达到145.97秒。\texttt{-O1}已经能大幅降低运行时间，而\texttt{-O2}继续将GKH阶段从45.16秒降至30.64秒。这说明本程序不仅依赖手工SIMD内核，也高度依赖编译器对函数内联、寄存器分配、循环优化和指令调度的处理。GKH阶段包含大量小函数调用、分支控制和局部旋转操作，因此对编译优化等级更敏感。
+
+\subsection{汇编代码分析}
+为验证手工SIMD路径确实被编译为向量指令，本文生成汇编代码：
+\begin{lstlisting}[title=汇编生成命令,language={bash}]
+g++ -std=c++11 -O2 -mavx -S bidiagonalization.cpp -o bidiagonalization_avx.s
+g++ -std=c++11 -O2 -mavx -S gkh.cpp -o gkh_avx.s
+\end{lstlisting}
+
+在生成的汇编中可以观察到\texttt{vmovupd}、\texttt{vmulpd}、\texttt{vaddpd}等AVX指令，说明向量加载、双精度乘法和双精度加法均进入手工SIMD路径。
+
+从指令语义看，\texttt{vmovupd}对应未对齐双精度向量加载/存储，\texttt{vmulpd}对应四路双精度乘法，\texttt{vaddpd}对应四路双精度加法。与标量循环相比，手工AVX版本将4次独立的浮点乘加合并为一次向量指令序列，减少循环控制指令数量，并提高浮点执行单元利用率。但如果内存访问不是连续的，例如\texttt{apply\_right\_cols}中的列访问，即使使用SIMD指令也需要额外打包/拆包，实际吞吐会被访存延迟限制。
+
+\subsection{x86 AVX与ARM NEON差异}
+本实验同时在本地x86平台和OpenEuler AArch64服务器上进行测试。二者不能简单比较绝对运行时间，因为CPU型号、频率、负载和编译器环境均不同；但可以比较SIMD实现方式的结构性差异：
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{cccc}
+  \toprule
+  平台 & 典型向量宽度 & double并行度 & 本实验体现\\
+  \midrule
+  x86 AVX & 256 bit & 4路 & \texttt{vmovupd}/\texttt{vmulpd}/\texttt{vaddpd}\\
+  ARM AArch64 NEON & 128 bit & 2路 & \texttt{ldr q}/\texttt{str q}/\texttt{fmla v?.2d}\\
+  \bottomrule
+  \end{tabular}
+  \caption{x86 AVX与ARM NEON向量化差异}
+  \label{tab:arch_diff}
+\end{table}
+
+AVX在双精度场景下一条向量指令可处理4个元素，NEON通常处理2个元素。因此对于连续向量点积和缩放加法，x86 AVX理论上具有更高的单指令数据并行度；但对于\texttt{apply\_right\_cols}这类非连续列访问，二者都会受到访存局部性限制，向量宽度优势难以发挥。该结论也与\texttt{perf report}一致：最大热点并不是已经向量化的连续内核，而是非连续访存的右侧列旋转。
+
+\section{进阶要求：Profiling与进一步优化}
+在课程OpenEuler服务器上，本文使用\texttt{perf stat}对程序进行了性能计数分析：
+\begin{lstlisting}[title=perf分析命令,language={bash}]
+perf stat ./main 20260410
+perf record ./main 20260410
+perf report
+\end{lstlisting}
+
+其中\texttt{perf stat ./main 20260410}成功运行，结果如表\ref{tab:perf}所示。由于该命令是在登录环境下直接执行，运行时间会受到节点负载影响；本表主要用于分析指令效率和性能瓶颈，而课程提交结果仍以\texttt{test.sh}输出为准。
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{cc}
+  \toprule
+  指标 & 数值\\
+  \midrule
+  task-clock & 102019.22 ms\\
+  cycles & $262297427314$\\
+  instructions & $101407483795$\\
+  IPC & 0.39 instructions/cycle\\
+  page-faults & 28066\\
+  branch-misses & 19508511\\
+  elapsed time & 102.05 s\\
+  user time & 101.65 s\\
+  sys time & 0.09 s\\
+  \bottomrule
+  \end{tabular}
+  \caption{OpenEuler服务器\texttt{perf stat}结果}
+  \label{tab:perf}
+\end{table}
+
+从\texttt{perf stat}结果看，程序IPC约为0.39，说明CPU每周期完成的指令数较低，存在较明显的流水线停顿或访存/分支瓶颈。结合程序结构分析，主要原因是GKH迭代中存在大量Givens旋转、活动块扫描和收敛判断，控制流较复杂；同时右侧列旋转在行主序矩阵中访存不连续，cache局部性弱，难以像Householder阶段那样形成长连续向量更新。
+
+本次还尝试执行\texttt{perf record}和\texttt{perf report}。第一次命令误写成\texttt{perf record./main}和\texttt{perf reportperf}，因此被\texttt{perf}识别为不存在的子命令；修正为空格分隔后，\texttt{perf record ./main 20260410}成功采集性能样本：
+
+\begin{lstlisting}[title=perf record采样结果,language={bash}]
+Lowering default frequency rate to 250.
+[ perf record: Woken up 6 times to write data ]
+[ perf record: Captured and wrote 1.410 MB perf.data (36839 samples) ]
+\end{lstlisting}
+
+该结果说明采样文件\texttt{perf.data}已经生成，后续可以使用\texttt{perf report}查看热点函数。由于服务器上的\texttt{perf report}版本不支持\texttt{--no-ui}选项，若需要导出纯文本结果，应优先尝试\texttt{--stdio}或通过交互界面记录热点函数。正确写法如下：
+
+\begin{lstlisting}[title=正确的perf record命令,language={bash}]
+perf record ./main 20260410
+perf report
+perf report --stdio
+\end{lstlisting}
+
+在\texttt{perf record}运行时，程序内计时显示$1000\times1000$矩阵的上二对角化耗时约5.30秒、GKH迭代耗时约136.21秒，高于\texttt{test.sh}中的O2结果。这是因为采样会引入额外开销，同时直接在登录环境运行也会受到系统负载影响。因此，\texttt{perf record}结果主要用于定位热点函数，不用于替代课程脚本计时。
+
+\texttt{perf report --stdio}输出的热点函数如表\ref{tab:perf_report}所示。
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{ccc}
+  \toprule
+  排名 & 函数/符号 & 开销占比\\
+  \midrule
+  1 & \texttt{apply\_right\_cols} & 86.34\%\\
+  2 & \texttt{Matrix::operator*} & 3.90\%\\
+  3 & \texttt{cleanup\_bidiagonal} & 3.59\%\\
+  4 & \texttt{simd\_add\_scaled} & 2.07\%\\
+  5 & \texttt{apply\_left\_rows} & 2.03\%\\
+  6 & \texttt{simd\_dot} & 1.41\%\\
+  \bottomrule
+  \end{tabular}
+  \caption{\texttt{perf report --stdio}热点函数}
+  \label{tab:perf_report}
+\end{table}
+
+该结果进一步验证了前文的判断：当前最大瓶颈不是已经向量化的左侧行旋转，而是右侧列旋转\texttt{apply\_right\_cols}。该函数占总采样开销的86.34\%，原因是矩阵采用行主序存储，右侧列旋转需要在两列之间跨行访问，访存步长大、cache局部性差，难以直接使用连续SIMD加载。与之对比，已经向量化的\texttt{apply\_left\_rows}仅占2.03\%，\texttt{simd\_add\_scaled}和\texttt{simd\_dot}分别占2.07\%和1.41\%，说明手工SIMD内核本身已经不再是主要瓶颈。
+
+从时钟周期角度看，\texttt{perf stat}给出的总周期数约为$2.62\times 10^{11}$，总指令数约为$1.01\times 10^{11}$，因此IPC只有0.39。若程序主要受浮点计算吞吐限制，IPC通常不应如此低；该结果更符合访存等待、分支控制和小粒度循环造成的流水线停顿。结合86.34\%的\texttt{apply\_right\_cols}热点，可以判断后续优化不应继续堆叠更多点积SIMD内核，而应改变右侧列旋转的数据访问方式。
+
+一个可行的改进方向是对右侧列旋转进行小块缓存。对于若干行组成的块，先将两列元素打包到连续临时数组中，执行SIMD旋转后再写回矩阵。该方法会增加一次读写拷贝，但能把原本跨行访问的计算改为连续访问。其收益取决于块大小：块太小则SIMD利用率不足，块太大则临时数组超出cache。另一个方向是维护转置矩阵或块状布局，使右侧列旋转也能转化为连续行旋转，但这会显著增加代码复杂度和同步成本。
+
+\subsection{AArch64汇编检查}
+为验证服务器AArch64平台上的向量化指令，本文生成了汇编文件并搜索关键指令：
+
+\begin{lstlisting}[title=AArch64汇编检查命令,language={bash}]
+g++ -std=c++11 -O2 -S bidiagonalization.cpp -o bidiagonalization_arm.s
+g++ -std=c++11 -O2 -S gkh.cpp -o gkh_arm.s
+grep -n "fadd\|fmul\|fmla\|ldr\|str" bidiagonalization_arm.s gkh_arm.s
+\end{lstlisting}
+
+在\texttt{bidiagonalization\_arm.s}中可以观察到如下典型指令：
+
+\begin{lstlisting}[title=AArch64向量指令片段,language={bash}]
+ldr  q0, [x3], 16
+fmla v1.2d, v0.2d, v0.2d
+ldr  q1, [x4], 16
+ldr  q2, [x5], 16
+fmla v0.2d, v2.2d, v1.2d
+dup  v3.2d, v0.d[0]
+str  q1, [x2], 16
+\end{lstlisting}
+
+其中\texttt{q}寄存器表示128-bit NEON向量寄存器，\texttt{v?.2d}表示一次处理2个双精度浮点数，\texttt{fmla}表示浮点乘加。这说明Householder阶段的向量范数、点积和缩放加法已经在AArch64平台上编译为NEON向量指令。
+
+正式提交前需要确认源文件已经同步。\texttt{bidiagonalization.cpp}和\texttt{gkh.cpp}调用了新增的\texttt{Matrix::row\_data}接口，因此服务器端的\texttt{matrix.h}也必须是最新版。可按如下命令检查并重新提交：
+
+\begin{lstlisting}[title=服务器端同步检查命令,language={bash}]
+grep -n "row_data" matrix.h
+rm -f main
+bash test.sh 1 1 8 -O O2 -s 20260410
+\end{lstlisting}
+
+若删除旧\texttt{main}后仍能成功生成并运行，才说明服务器端测试确实使用了最新版代码。
+
+后续可探索的优化包括：
+\begin{itemize}
+    \item 对右侧列旋转进行分块或转置缓存，以改善SIMD访存连续性；
+    \item 对Householder更新使用分块矩阵算法，提高cache复用；
+    \item 在活动块相互独立时尝试OpenMP并行；
+    \item 对比x86 AVX与ARM NEON平台上的性能差异。
+\end{itemize}
+
+若继续完善实验内容，最直接的补充实验包括：
+\begin{enumerate}
+    \item 使用\texttt{perf report --stdio}导出热点函数表，记录排名前5的函数及其开销占比；
+    \item 在服务器生成AArch64汇编文件，搜索\texttt{fadd}/\texttt{fmul}/\texttt{ldr}/\texttt{str}等指令，补充NEON路径或自动向量化证据；
+    \item 将\texttt{-O2}下手工SIMD版本与\texttt{-DSVD\_DISABLE\_SIMD}标量版本都放到服务器上测试，形成同平台加速比；
+    \item 只测试上二对角化阶段和只测试GKH阶段的局部耗时，进一步说明不同代码区域的优化收益差异。
+\end{enumerate}
+
+\section{总结}
+本实验完成了矩阵SVD框架中关键循环的手工SIMD优化。通过增加连续行访问接口，并在Householder变换和Givens行旋转中使用AVX/SSE2/NEON兼容的SIMD内核，程序在保持正确性的同时获得了稳定加速。实验结果表明，适合SIMD优化的循环通常具有连续访存、简单算术和较大循环规模等特点；而控制流复杂、访存不连续的部分即使可以局部向量化，其整体收益也相对有限。
+
+本实验也说明，手工SIMD优化需要与编译器优化、数据布局和算法结构结合分析。仅替换指令并不能保证全局加速，真正的性能提升来自计算模式、访存模式和硬件特性的匹配。
+
+\newpage
+\appendix
+\section{核心代码片段}
+\begin{lstlisting}[title=SIMD缩放向量加法核心,language={C++}]
+static void simd_add_scaled(double *dst, const double *src,
+                            double scale, int len)
+{
+    int i = 0;
+#if !defined(SVD_DISABLE_SIMD) && defined(__AVX__)
+    __m256d s = _mm256_set1_pd(scale);
+    for (; i + 4 <= len; i += 4)
+    {
+        __m256d d = _mm256_loadu_pd(dst + i);
+        __m256d x = _mm256_loadu_pd(src + i);
+        _mm256_storeu_pd(dst + i,
+            _mm256_add_pd(d, _mm256_mul_pd(s, x)));
+    }
+#endif
+    for (; i < len; ++i)
+    {
+        dst[i] += scale * src[i];
+    }
+}
+\end{lstlisting}
+
+\section{生成式AI辅助记录}
+本实验使用生成式AI辅助理解实验要求、定位SVD框架中的SIMD TODO、设计跨平台SIMD实现、整理实验报告结构，并根据运行结果生成性能分析文字。代码修改后通过本地编译、运行和汇编检查进行验证。
+
+\begin{thebibliography}{9}
+\bibitem{lab}
+并行程序设计实验指导书：SIMD编程实验.
+\bibitem{svd}
+Golub, G. H. and Van Loan, C. F. Matrix Computations.
+\bibitem{intel}
+Intel. Intrinsics Guide.
+\bibitem{arm}
+Arm. Neon Programmer's Guide.
+\end{thebibliography}
+
+\end{document}

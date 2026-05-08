@@ -1,0 +1,31 @@
+\contentsline {section}{\numberline { 一、}概述}{1}{section.1}%
+\contentsline {subsection}{\numberline {（一）}实验背景}{1}{subsection.1.1}%
+\contentsline {subsection}{\numberline {（二）}实验目标}{1}{subsection.1.2}%
+\contentsline {subsection}{\numberline {（三）}实验要求对应关系}{1}{subsection.1.3}%
+\contentsline {section}{\numberline { 二、}基础要求：算法原理}{2}{section.2}%
+\contentsline {subsection}{\numberline {（一）}Householder上二对角化}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {（二）}Golub-Kahan迭代}{3}{subsection.2.2}%
+\contentsline {section}{\numberline { 三、}基础要求：SIMD算法设计与实现}{3}{section.3}%
+\contentsline {subsection}{\numberline {（一）}数据布局与接口改动}{3}{subsection.3.1}%
+\contentsline {subsection}{\numberline {（二）}平台兼容策略}{3}{subsection.3.2}%
+\contentsline {subsection}{\numberline {（三）}编程策略与访存策略}{3}{subsection.3.3}%
+\contentsline {subsection}{\numberline {（四）}Householder变换SIMD内核}{4}{subsection.3.4}%
+\contentsline {subsection}{\numberline {（五）}Givens旋转SIMD内核}{5}{subsection.3.5}%
+\contentsline {section}{\numberline { 四、}基础要求：实验方法}{5}{section.4}%
+\contentsline {subsection}{\numberline {（一）}测试样例}{5}{subsection.4.1}%
+\contentsline {subsection}{\numberline {（二）}正确性指标}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {（三）}编译命令}{5}{subsection.4.3}%
+\contentsline {section}{\numberline { 五、}基础要求：课程服务器运行与正确性分析}{6}{section.5}%
+\contentsline {subsection}{\numberline {（一）}OpenEuler服务器运行记录}{6}{subsection.5.1}%
+\contentsline {subsection}{\numberline {（二）}性能原因分析}{7}{subsection.5.2}%
+\contentsline {subsection}{\numberline {（三）}数值误差分析}{7}{subsection.5.3}%
+\contentsline {section}{\numberline { 六、}进阶要求：对比实验与性能分析}{7}{section.6}%
+\contentsline {subsection}{\numberline {（一）}手工SIMD与标量版本对比}{7}{subsection.6.1}%
+\contentsline {subsection}{\numberline {（二）}不同编译优化等级影响}{8}{subsection.6.2}%
+\contentsline {subsection}{\numberline {（三）}汇编代码分析}{8}{subsection.6.3}%
+\contentsline {subsection}{\numberline {（四）}x86 AVX与ARM NEON差异}{8}{subsection.6.4}%
+\contentsline {section}{\numberline { 七、}进阶要求：Profiling与进一步优化}{9}{section.7}%
+\contentsline {subsection}{\numberline {（一）}AArch64汇编检查}{11}{subsection.7.1}%
+\contentsline {section}{\numberline { 八、}总结}{12}{section.8}%
+\contentsline {section}{\numberline {A}核心代码片段}{13}{appendix.A}%
+\contentsline {section}{\numberline {B}生成式AI辅助记录}{13}{appendix.B}%
