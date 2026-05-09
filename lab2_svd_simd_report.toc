@@ -25,7 +25,8 @@
 \contentsline {subsection}{\numberline {（三）}汇编代码分析}{8}{subsection.6.3}%
 \contentsline {subsection}{\numberline {（四）}x86 AVX与ARM NEON差异}{8}{subsection.6.4}%
 \contentsline {section}{\numberline { 七、}进阶要求：Profiling与进一步优化}{9}{section.7}%
-\contentsline {subsection}{\numberline {（一）}AArch64汇编检查}{11}{subsection.7.1}%
+\contentsline {subsection}{\numberline {（一）}分块Householder算法探索}{10}{subsection.7.1}%
+\contentsline {subsection}{\numberline {（二）}AArch64汇编检查}{11}{subsection.7.2}%
 \contentsline {section}{\numberline { 八、}总结}{12}{section.8}%
 \contentsline {section}{\numberline {A}核心代码片段}{13}{appendix.A}%
 \contentsline {section}{\numberline {B}生成式AI辅助记录}{13}{appendix.B}%

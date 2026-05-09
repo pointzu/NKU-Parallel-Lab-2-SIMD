@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.20)  8 MAY 2026 15:44
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.20)  9 MAY 2026 16:48
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1438,25 +1438,25 @@ Package fontspec Info:
 (fontspec)             <->"FangSong/OT:script=hani;language=dflt;"
 
 
-Underfull \hbox (badness 1990) in paragraph at lines 189--190
+Underfull \hbox (badness 1990) in paragraph at lines 190--191
 []|\TU/SimSun(0)/m/n/10 使 用 \TU/lmtt/m/n/10 perf stat\TU/lmr/m/n/10 /\TU/lmtt/m
 /n/10 perf report \TU/SimSun(0)/m/n/10 定 位 热 点，|
  []
 
 
-Underfull \hbox (badness 1325) in paragraph at lines 192--193
+Underfull \hbox (badness 1325) in paragraph at lines 193--194
 []|\TU/SimSun(0)/m/n/10 对 比 本 地 \TU/lmr/m/n/10 x86 AVX \TU/SimSun(0)/m/n/10 与 服
  务 器 \TU/lmr/m/n/10 AArch64
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 193--194
+Underfull \hbox (badness 10000) in paragraph at lines 194--195
 []|\TU/SimSun(0)/m/n/10 通 过 \TU/lmtt/m/n/10 perf report \TU/SimSun(0)/m/n/10 证 
 明
  []
 
 
-Underfull \hbox (badness 6675) in paragraph at lines 193--194
+Underfull \hbox (badness 6675) in paragraph at lines 194--195
 \TU/lmtt/m/n/10 apply_right_cols \TU/SimSun(0)/m/n/10 占 \TU/lmr/m/n/10 86.34%\T
 U/SimSun(0)/m/n/10 ，|  并 提 出
  []
@@ -1471,10 +1471,10 @@ File: lstlang1.sty 2025/11/14 1.11b listings language file
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 )
 LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <9> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 237.
+(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 239.
  [3]
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 292.
+put line 294.
  [4]
 (c:/texlive/2025/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
@@ -1483,7 +1483,7 @@ File: lstlang1.sty 2025/11/14 1.11b listings language file
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 ) [5] [6] [7]
 [8]
-Overfull \hbox (11.1331pt too wide) in paragraph at lines 500--501
+Overfull \hbox (11.1331pt too wide) in paragraph at lines 502--503
 \TU/SimSun(0)/m/n/10 续 向 量 点 积 和 缩 放 加 法，| \TU/lmr/m/n/10 x86 AVX \TU/SimSun(0)
 /m/n/10 理 论 上 具 有 更 高 的 单 指 令 数 据 并 行 度；|  但 对 于 \TU/lmtt/m/n/10 apply_right_co
 ls
@@ -1499,15 +1499,15 @@ L3 programming layer <2022/08/05>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `lab2_svd_simd_report.out' has not changed.
-(rerunfilecheck)             Checksum: 4C2B259479FA2505BEA173E02BC67467;3814.
+(rerunfilecheck)             Checksum: C312A07E0AD145053E6A2F60B8A1E5A2;3975.
  ) 
 Here is how much of TeX's memory you used:
- 31224 strings out of 468179
- 659507 string characters out of 5436883
- 1342341 words of memory out of 5000000
- 59400 multiletter control sequences out of 15000+600000
+ 31226 strings out of 468179
+ 660143 string characters out of 5436883
+ 1320537 words of memory out of 5000000
+ 59402 multiletter control sequences out of 15000+600000
  635070 words of font info for 119 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 93i,12n,111p,1202b,997s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 93i,12n,111p,1202b,1490s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
 Output written on lab2_svd_simd_report.pdf (16 pages).

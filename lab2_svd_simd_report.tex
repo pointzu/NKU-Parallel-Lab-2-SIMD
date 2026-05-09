@@ -134,7 +134,7 @@
 \renewcommand{\abstractname}{\kaishu \sihao \textbf{摘要}}
 \begin{abstract}
 \noindent
-本实验选择矩阵SVD算子作为SIMD编程实验对象。程序首先使用Householder变换将一般矩阵约化为上二对角矩阵，再通过Golub-Kahan迭代求得奇异值分解结果。根据实验要求，本文针对上二对角化阶段中的向量内积、向量范数、秩一更新，以及GKH迭代中的Givens行旋转进行了手工SIMD优化，并保留标量版本作为对照。实验结果表明，在本地$1000\times1000$随机矩阵测试中，手工AVX SIMD版本相对于标量基线在上二对角化阶段取得约$2.02\times$加速，整体计时阶段取得约$1.29\times$加速。在OpenEuler AArch64服务器上，程序使用课程脚本完成提交运行，所有测试样例均满足重构误差、正交性、对角结构、奇异值非负与降序排列等正确性要求。
+本实验选择矩阵SVD算子作为SIMD编程实验对象。程序首先使用Householder变换将一般矩阵约化为上二对角矩阵，再通过Golub-Kahan迭代求得奇异值分解结果。根据实验要求，本文针对上二对角化阶段中的向量内积、向量范数、秩一更新，以及GKH迭代中的Givens行旋转进行了手工SIMD优化，并保留标量版本作为对照。在此基础上，本文进一步探索了分块Householder思路：先在矩阵子块内部生成并收集多个反射向量，再将这些变换合并后批量作用到剩余子矩阵，以提高cache复用和SIMD友好性。实验结果表明，在本地$1000\times1000$随机矩阵测试中，手工AVX SIMD版本相对于标量基线在上二对角化阶段取得约$2.02\times$加速，整体计时阶段取得约$1.29\times$加速。在OpenEuler AArch64服务器上，程序使用课程脚本完成提交运行，所有测试样例均满足重构误差、正交性、对角结构、奇异值非负与降序排列等正确性要求。
 
 \noindent
 \textbf{关键字：} 并行程序设计；SIMD；AVX；NEON；矩阵SVD；Householder变换；Golub-Kahan迭代
@@ -144,7 +144,8 @@
 \newpage
 \watermark{60}{10}{NKU}
 \setcounter{page}{1}
-
+实验代码仓库：
+\href{https://github.com/pointzu/NKU-Parallel-Lab-2-SIMD}{NKU-Parallel-Lab-2-SIMD}
 \section{概述}
 
 \subsection{实验背景}
@@ -191,6 +192,7 @@
   进阶要求 & 编译优化影响 & 在OpenEuler服务器测试\texttt{-O0}/\texttt{-O1}/\texttt{-O2}性能差异\\
   进阶要求 & 不同平台对比 & 对比本地x86 AVX与服务器AArch64 NEON的向量宽度、访存模式和热点差异\\
   进阶要求 & 深入瓶颈分析 & 通过\texttt{perf report}证明\texttt{apply\_right\_cols}占86.34\%，并提出分块/转置缓存优化方向\\
+  进阶要求 & 额外算法探索 & 分析分块Householder中块内反射收集、块变换合并和批量更新的可行性与代价\\
   进阶要求 & 生成式AI辅助 & 在附录记录AI辅助代码理解、实现与报告整理过程\\
   \bottomrule
   \end{tabular}
@@ -532,20 +534,12 @@ perf report
 
 从\texttt{perf stat}结果看，程序IPC约为0.39，说明CPU每周期完成的指令数较低，存在较明显的流水线停顿或访存/分支瓶颈。结合程序结构分析，主要原因是GKH迭代中存在大量Givens旋转、活动块扫描和收敛判断，控制流较复杂；同时右侧列旋转在行主序矩阵中访存不连续，cache局部性弱，难以像Householder阶段那样形成长连续向量更新。
 
-本次还尝试执行\texttt{perf record}和\texttt{perf report}。第一次命令误写成\texttt{perf record./main}和\texttt{perf reportperf}，因此被\texttt{perf}识别为不存在的子命令；修正为空格分隔后，\texttt{perf record ./main 20260410}成功采集性能样本：
+本次还尝试执行\texttt{perf record}和\texttt{perf report}。\texttt{perf record ./main 20260410}成功采集性能样本：
 
 \begin{lstlisting}[title=perf record采样结果,language={bash}]
 Lowering default frequency rate to 250.
 [ perf record: Woken up 6 times to write data ]
 [ perf record: Captured and wrote 1.410 MB perf.data (36839 samples) ]
-\end{lstlisting}
-
-该结果说明采样文件\texttt{perf.data}已经生成，后续可以使用\texttt{perf report}查看热点函数。由于服务器上的\texttt{perf report}版本不支持\texttt{--no-ui}选项，若需要导出纯文本结果，应优先尝试\texttt{--stdio}或通过交互界面记录热点函数。正确写法如下：
-
-\begin{lstlisting}[title=正确的perf record命令,language={bash}]
-perf record ./main 20260410
-perf report
-perf report --stdio
 \end{lstlisting}
 
 在\texttt{perf record}运行时，程序内计时显示$1000\times1000$矩阵的上二对角化耗时约5.30秒、GKH迭代耗时约136.21秒，高于\texttt{test.sh}中的O2结果。这是因为采样会引入额外开销，同时直接在登录环境运行也会受到系统负载影响。因此，\texttt{perf record}结果主要用于定位热点函数，不用于替代课程脚本计时。
@@ -576,6 +570,37 @@ perf report --stdio
 
 一个可行的改进方向是对右侧列旋转进行小块缓存。对于若干行组成的块，先将两列元素打包到连续临时数组中，执行SIMD旋转后再写回矩阵。该方法会增加一次读写拷贝，但能把原本跨行访问的计算改为连续访问。其收益取决于块大小：块太小则SIMD利用率不足，块太大则临时数组超出cache。另一个方向是维护转置矩阵或块状布局，使右侧列旋转也能转化为连续行旋转，但这会显著增加代码复杂度和同步成本。
 
+\subsection{分块Householder算法探索}
+除局部SIMD内核外，本实验进一步分析了Householder上二对角化阶段的分块改造可能性。当前实现按$k=0,1,\cdots,n-1$逐步生成一个左Householder反射和一个右Householder反射，并立即把它们作用到剩余矩阵。该方式实现直接，数值关系清晰，但每一步都会扫描较大的尾部子矩阵，数据被反复从内存读入cache，整体更接近BLAS-2级别操作。
+
+分块思路是将若干连续步骤合并为一个宽度为$b$的面板。以左侧Householder为例，在面板内部仍顺序生成
+\begin{equation}
+    H_i = I - \tau_i v_i v_i^T,\quad i=k,k+1,\cdots,k+b-1,
+\end{equation}
+但不立即把每个$H_i$完整作用到全部尾部矩阵，而是把这些反射向量收集到矩阵
+\begin{equation}
+    Y=[v_k,v_{k+1},\cdots,v_{k+b-1}],
+\end{equation}
+并构造一个小的上三角耦合矩阵$T$，使连续反射的乘积可以写成WY紧凑形式
+\begin{equation}
+    H_{k+b-1}\cdots H_k = I - YTY^T.
+\end{equation}
+随后对面板右侧的大块子矩阵$C$一次性更新：
+\begin{equation}
+    C \leftarrow C - Y\bigl(T(Y^TC)\bigr).
+\end{equation}
+右侧Householder也可对称地表示为
+\begin{equation}
+    C \leftarrow C - \bigl(CY\bigr)TY^T.
+\end{equation}
+这样做的关键收益在于把多次向量--矩阵更新合并为矩阵--矩阵更新。$Y^TC$、$T(Y^TC)$和$Y(\cdot)$都可以按行块或列块组织为更长的连续循环，cache复用率高，也更容易映射到SIMD向量加载、乘加和写回。
+
+从本实验已有结果看，分块Householder主要针对上二对角化阶段，而不是当前最热的GKH右侧列旋转。原因是\texttt{perf report}显示GKH阶段的\texttt{apply\_right\_cols}占86.34\%，它的瓶颈来自行主序下的跨行列访问；分块Householder不能直接消除这一热点。但它能进一步改善已经获得$2.02\times$加速的上二对角化阶段：当前\texttt{simd\_dot}和\texttt{simd\_add\_scaled}仍以单个反射为单位工作，而分块后可把$b$个反射共享同一尾部矩阵读入，减少内存带宽压力。
+
+该方案也有明确代价。首先，块内反射不是相互独立的，后一个反射必须基于前一个反射已经更新过的面板生成，因此面板内部仍存在串行依赖；其次，需要额外存储$Y$、$T$和临时矩阵$W=Y^TC$，块宽$b$过大会增加cache压力和数值舍入误差，过小则无法摊薄构造$T$和临时矩阵的开销。对于本实验的C++框架，一个保守实现可以选择$b=16$或$b=32$，只先分块左侧Householder更新，并继续保留现有逐步算法作为正确性基线。若块版本在重构误差和正交性误差上与现有实现同阶，再考虑把右侧Householder也纳入统一的块更新。
+
+综合来看，分块Householder属于算法结构层面的优化，目标不是替换已有SIMD内核，而是让SIMD内核处理更长、更连续、复用更高的数据块。它与右侧列旋转的小块缓存优化方向互补：前者改善上二对角化阶段的面板更新，后者改善GKH阶段的主热点。若继续推进实验，优先级应为先解决\texttt{apply\_right\_cols}的跨行访存瓶颈，再用分块Householder压缩上二对角化阶段的内存访问次数。
+
 \subsection{AArch64汇编检查}
 为验证服务器AArch64平台上的向量化指令，本文生成了汇编文件并搜索关键指令：
 
@@ -599,20 +624,12 @@ str  q1, [x2], 16
 
 其中\texttt{q}寄存器表示128-bit NEON向量寄存器，\texttt{v?.2d}表示一次处理2个双精度浮点数，\texttt{fmla}表示浮点乘加。这说明Householder阶段的向量范数、点积和缩放加法已经在AArch64平台上编译为NEON向量指令。
 
-正式提交前需要确认源文件已经同步。\texttt{bidiagonalization.cpp}和\texttt{gkh.cpp}调用了新增的\texttt{Matrix::row\_data}接口，因此服务器端的\texttt{matrix.h}也必须是最新版。可按如下命令检查并重新提交：
 
-\begin{lstlisting}[title=服务器端同步检查命令,language={bash}]
-grep -n "row_data" matrix.h
-rm -f main
-bash test.sh 1 1 8 -O O2 -s 20260410
-\end{lstlisting}
-
-若删除旧\texttt{main}后仍能成功生成并运行，才说明服务器端测试确实使用了最新版代码。
 
 后续可探索的优化包括：
 \begin{itemize}
     \item 对右侧列旋转进行分块或转置缓存，以改善SIMD访存连续性；
-    \item 对Householder更新使用分块矩阵算法，提高cache复用；
+    \item 将分块Householder探索落实为代码实现，对比不同块宽$b$下的正确性和性能；
     \item 在活动块相互独立时尝试OpenMP并行；
     \item 对比x86 AVX与ARM NEON平台上的性能差异。
 \end{itemize}
@@ -628,7 +645,7 @@ bash test.sh 1 1 8 -O O2 -s 20260410
 \section{总结}
 本实验完成了矩阵SVD框架中关键循环的手工SIMD优化。通过增加连续行访问接口，并在Householder变换和Givens行旋转中使用AVX/SSE2/NEON兼容的SIMD内核，程序在保持正确性的同时获得了稳定加速。实验结果表明，适合SIMD优化的循环通常具有连续访存、简单算术和较大循环规模等特点；而控制流复杂、访存不连续的部分即使可以局部向量化，其整体收益也相对有限。
 
-本实验也说明，手工SIMD优化需要与编译器优化、数据布局和算法结构结合分析。仅替换指令并不能保证全局加速，真正的性能提升来自计算模式、访存模式和硬件特性的匹配。
+本实验也说明，手工SIMD优化需要与编译器优化、数据布局和算法结构结合分析。额外的分块Householder探索表明，将若干反射收集为块变换后批量更新尾部子矩阵，有机会把上二对角化从反复扫描尾部矩阵的BLAS-2型操作转化为更适合cache和SIMD的块矩阵操作。仅替换指令并不能保证全局加速，真正的性能提升来自计算模式、访存模式和硬件特性的匹配。
 
 \newpage
 \appendix
